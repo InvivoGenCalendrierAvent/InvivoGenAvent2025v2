@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calendrier de l'Avent Féérique</title>
+<style>
+body { font-family:"Segoe UI",sans-serif; background: linear-gradient(180deg,#a30820,#5a0010); margin:0; padding:20px; color:white; text-align:center; overflow-x:hidden;}
+h1 {margin-bottom:30px; font-size:3rem; text-shadow:0 0 20px gold; animation: glowTitle 3s infinite ease-in-out;}
+@keyframes glowTitle {0%,100% {text-shadow:0 0 15px gold;}50% {text-shadow:0 0 30px yellow;}}
+.snowflake {position:fixed; top:-10px; color:white; user-select:none; pointer-events:none; animation: fall linear infinite;}
+@keyframes fall {0% {transform:translateY(-10px) rotate(0deg); opacity:1;}100% {transform:translateY(110vh) rotate(360deg); opacity:0.8;}}
+.calendar {display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:15px; max-width:1000px; margin:auto;}
+.day-wrapper {perspective:1000px;}
+.day {width:100%; background:transparent; border-radius:10px; cursor:pointer; transition:transform 0.4s; transform-style:preserve-3d; position:relative;}
+.day.flipped {transform:rotateY(180deg);}
+.front,.back {position:absolute; width:100%; height:100%; backface-visibility:hidden; border-radius:10px; overflow:hidden;}
+.front img {width:100%;}
+.back {background:white; color:black; transform:rotateY(180deg); display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.5rem; padding:5px; text-align:center;}
+.locked {opacity:0.3 !important; cursor:not-allowed !important;}
+.popup-overlay {position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; justify-content:center; align-items:center; animation:fadeIn 0.5s; z-index:100;}
+@keyframes fadeIn {from{opacity:0;}to{opacity:1;}}
+.gift-popup {background:white; width:350px; max-width:90%; padding:20px; border-radius:15px; color:black; position:relative; text-align:center; box-shadow:0 0 20px gold; animation:giftOpen 0.8s ease-out;}
+@keyframes giftOpen {0% {transform:scale(0.2) rotate(-20deg); opacity:0;} 70% {transform:scale(1.1) rotate(5deg);} 100% {transform:scale(1) rotate(0deg); opacity:1;}}
+.popup-close {position:absolute; top:5px; right:10px; font-size:22px; cursor:pointer; font-weight:bold;}
+</style>
+</head>
+<body>
+
+<img src="images/logo.png" alt="Logo" style="width:150px;margin-bottom:20px;filter:drop-shadow(0 0 10px gold);">
+<h1>✨🎄 Calendrier de l'Avent Magique 🎁✨</h1>
+
+<div class="calendar" id="calendar"></div>
+
+<div class="popup-overlay" id="popup">
+  <div class="gift-popup" id="popup-content">
+    <span class="popup-close" onclick="closePopup()">✖</span>
+    <h2 id="popup-title"></h2>
+    <p id="popup-text"></p>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Neige
+  for(let i=0;i<50;i++){
+    const snow=document.createElement("div");
+    snow.className="snowflake";
+    snow.textContent="❄";
+    snow.style.left=Math.random()*100+"vw";
+    snow.style.fontSize=(10+Math.random()*20)+"px";
+    snow.style.animationDuration=(4+Math.random()*6)+"s";
+    document.body.appendChild(snow);
+  }
+
+  const gifts={
+    1:"Une douceur chocolatée t'attend aujourd'hui 🍫",
+    2:"Une petite blague de Noël 😂",
+    3:"Un câlin magique 🤗✨",
+    4:"Une chanson de Noël 🎶",
+    5:"Une petite surprise scintillante ✨",
+    6:"Un mini défi : Souris à 3 personnes 😊",
+    7:"Un compliment ❤️",
+    8:"Un secret 🎅",
+    9:"Un flocon porte-bonheur ❄️",
+    10:"Une dose d'énergie positive ⚡✨",
+    11:"Un souhait du Père Noël 🎄",
+    12:"Une énigme 🌟",
+    13:"Une chaleur de cheminée 🔥",
+    14:"Un chant d'anges ✨",
+    15:"Un cookie virtuel 🍪",
+    16:"Une pluie d'amour ❤️✨",
+    17:"Un compliment des lutins !",
+    18:"Une surprise enneigée ❄️🎁",
+    19:"Une minute de bonheur 🌈",
+    20:"Un cadeau invisible 🎁✨",
+    21:"Un cœur en or 💛",
+    22:"Un moment de calme ☁️",
+    23:"Une dernière étincelle 🌟",
+    24:"🎅 Joyeux Noël ! 🎄"
+  };
+
+  const calendar=document.getElementById("calendar");
+  const today=new Date().getDate();
+
+  for(let i=1;i<=24;i++){
+    const wrap=document.createElement("div"); wrap.className="day-wrapper";
+    const card=document.createElement("div"); card.className="day"; card.id="day"+i;
+
+    const front=document.createElement("div"); front.className="front"; front.innerHTML=`<img src="images/jour${i}.png" alt="Jour ${i}">`;
+    const back=document.createElement("div"); back.className="back"; back.textContent="Jour "+i;
+
+    card.appendChild(front); card.appendChild(back); wrap.appendChild(card); calendar.appendChild(wrap);
+
+    if(i>today){
+      card.classList.add("locked");
+      card.addEventListener("click",()=>alert(`Disponible le ${i} décembre !`));
+    }else{
+      card.addEventListener("click",()=>{
+        card.classList.toggle("flipped"); openPopup(i);
+      });
+    }
+  }
+
+  function openPopup(day){
+    document.getElementById("popup-title").textContent="🎁 Cadeau du jour "+day;
+    document.getElementById("popup-text").textContent=gifts[day]||"Joyeux Avent !";
+    document.getElementById("popup").style.display="flex";
+  }
+
+  window.closePopup=function(){document.getElementById("popup").style.display="none";}
+});
+</script>
+
+</body>
+</html>
